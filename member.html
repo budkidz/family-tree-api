@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Family Member</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            background:#f4f4f4;
+            padding:20px;
+        }
+
+        .card{
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            margin-bottom:20px;
+            box-shadow:0 0 5px rgba(0,0,0,0.2);
+        }
+
+        .relationship{
+            padding:10px;
+            margin:10px 0;
+            background:#eeeeee;
+            border-radius:5px;
+        }
+
+        a{
+            text-decoration:none;
+            color:blue;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="card">
+
+        <h1 id="name"></h1>
+
+        <p><strong>Gender:</strong> <span id="gender"></span></p>
+
+        <p><strong>Birth Date:</strong> <span id="birth_date"></span></p>
+
+        <p><strong>Biography:</strong></p>
+
+        <p id="bio"></p>
+
+        <hr>
+
+        <h2>Edit Member</h2>
+
+        <input type="text" id="edit_name" placeholder="Full Name">
+
+        <br><br>
+
+        <input type="text" id="edit_gender" placeholder="Gender">
+
+        <br><br>
+
+        <input type="date" id="edit_birth">
+
+        <br><br>
+
+        <textarea id="edit_bio" placeholder="Biography"></textarea>
+
+        <br><br>
+
+        <button onclick="updateMember()">
+            Update Member
+        </button>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Relationships</h2>
+
+        <div id="relationships"></div>
+
+    </div>
+
+<script>
+
+    const params = new URLSearchParams(window.location.search);
+
+    const id = params.get("id");
+
+    // LOAD MEMBER
+
+    fetch(`api/get_member.php?id=${id}`)
+
+    .then(response => response.json())
+
+    .then(member => {
+
+        document.getElementById("name").innerText =
+            member.full_name;
+
+        document.getElementById("gender").innerText =
+            member.gender;
+
+        document.getElementById("birth_date").innerText =
+            member.birth_date;
+
+        document.getElementById("bio").innerText =
+            member.biography;
+
+        document.getElementById("edit_name").value =
+            member.full_name;
+
+        document.getElementById("edit_gender").value =
+            member.gender;
+
+        document.getElementById("edit_birth").value =
+            member.birth_date;
+
+        document.getElementById("edit_bio").value =
+            member.biography;
+    });
+
+    // LOAD RELATIONSHIPS
+
+    fetch(`api/get_relationships.php?member_id=${id}`)
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        let output = "";
+
+        data.forEach(rel => {
+
+            output += `
+            
+            <div class="relationship">
+
+                <strong>${rel.relationship_type}</strong> :
+                
+                <a href="member.html?id=${rel.relative_id}">
+                    ${rel.full_name}
+                </a>
+
+            </div>
+
+            `;
+        });
+
+        document.getElementById("relationships").innerHTML =
+            output;
+    });
+
+    function updateMember() {
+
+    fetch("api/update_member.php", {
+
+        method: "PUT",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+            id: id,
+
+            full_name:
+                document.getElementById("edit_name").value,
+
+            gender:
+                document.getElementById("edit_gender").value,
+
+            birth_date:
+                document.getElementById("edit_birth").value,
+
+            biography:
+                document.getElementById("edit_bio").value
+        })
+    })
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        alert(data.message);
+
+        location.reload();
+    });
+}
+
+</script>
+
+</body>
+</html>

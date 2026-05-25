@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Family Tree System</title>
+
+    <style>
+
+        body{
+            font-family:Arial;
+            background:#f4f4f4;
+            padding:20px;
+        }
+
+        h1{
+            color:#333;
+        }
+
+        form{
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            margin-bottom:20px;
+            box-shadow:0 0 5px rgba(0,0,0,0.2);
+        }
+
+        input, textarea, select{
+            width:100%;
+            padding:10px;
+            margin:10px 0;
+        }
+
+        button{
+            padding:10px 20px;
+            cursor:pointer;
+        }
+
+        .member{
+            background:white;
+            padding:15px;
+            margin-bottom:10px;
+            border-radius:10px;
+            box-shadow:0 0 5px rgba(0,0,0,0.2);
+        }
+
+        .actions a{
+            margin-right:10px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>Family Tree Management System</h1>
+
+<button onclick="showAddForm()">Add Member</button>
+
+<div id="addForm" style="display:none; margin-top:20px;">
+
+    <input type="text" id="new_name"
+    placeholder="Full Name">
+
+    <br><br>
+
+    <input type="text" id="new_gender"
+    placeholder="Gender">
+
+    <br><br>
+
+    <input type="date" id="new_birth">
+
+    <br><br>
+
+    <textarea id="new_bio"
+    placeholder="Biography"></textarea>
+
+    <br><br>
+
+    <button onclick="addMember()">
+        Save Member
+    </button>
+
+</div>
+
+<h2>Family Members</h2>
+
+<div id="members"></div>
+
+<script>
+
+loadMembers();
+
+function showAddForm(){
+    document.getElementById("addForm").style.display = "block";
+}
+
+function addMember(){
+    const data = {
+        full_name: document.getElementById("new_name").value,
+        gender: document.getElementById("new_gender").value,
+        birth_date: document.getElementById("new_birth").value,
+        biography: document.getElementById("new_bio").value
+    };
+
+    fetch("api/create_member.php", {
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message);
+        loadMembers();
+        document.getElementById("new_name").value = "";
+        document.getElementById("new_gender").value = "";
+        document.getElementById("new_birth").value = "";
+        document.getElementById("new_bio").value = "";
+        document.getElementById("addForm").style.display = "none";
+    });
+}
+
+function loadMembers(){
+
+    fetch("api/get_members.php")
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        let output = "";
+
+        data.forEach(member => {
+
+            output += `
+
+            <div class="member">
+
+                <h3>${member.full_name}</h3>
+
+                <p>${member.gender}</p>
+
+                <p>${member.birth_date}</p>
+
+                <div class="actions">
+
+                    <a href="member.html?id=${member.id}">
+                        View
+                    </a>
+
+                    <a href="member.html?id=${member.id}">
+                        Edit
+                    </a>
+
+                    <button onclick="deleteMember(${member.id})">
+                        Delete
+                    </button>
+
+                </div>
+
+            </div>
+
+            `;
+        });
+
+        document.getElementById("members").innerHTML =
+        output;
+    });
+}
+
+function deleteMember(id){
+
+    if(confirm("Delete this member?")){
+
+        fetch("api/delete_member.php?id=" + id, {
+
+            method:"DELETE"
+
+        })
+
+        .then(response => response.json())
+
+        .then(data => {
+
+            alert(data.message);
+
+            loadMembers();
+        });
+    }
+}
+
+</script>
+
+</body>
+</html>
